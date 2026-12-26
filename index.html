@@ -99,8 +99,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 // Configura aquí la URL y la clave pública (anon/publishable) de TU proyecto Supabase.
-const SUPABASE_URL = 'PEGA_AQUI_LA_URL_DE_TU_PROYECTO';
-const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_CLAVE_PUBLICA_ANON';
+const SUPABASE_URL =https://knrqhyhxleasrfnrpskc.supabase.co/rest/v1/ ;
+const SUPABASE_ANON_KEY = sb_publishable_fXwrNuOqAdWK-bOvoNPZkg_n4Q5ftkl;
 const ready = SUPABASE_URL.startsWith('https://') && !SUPABASE_ANON_KEY.includes('PEGA_AQUI');
 const $ = id => document.getElementById(id);
 const money = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(n||0));
