@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>El Leopardo</title>
+<style>
+:root{--bg:#101010;--panel:#1b1b1b;--panel2:#232323;--gold:#d6ad55;--text:#f5f2ea;--muted:#aaa398;--line:#38342b;--red:#e27b72;--green:#8fc49a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:22px;font-weight:800;letter-spacing:1px}.brand span{color:var(--gold)}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{max-width:1000px;margin:auto;padding:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:var(--panel2);padding:14px;border-radius:12px}.metric small{display:block;color:var(--muted);margin-bottom:6px}.metric strong{font-size:20px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#101010;z-index:2}
+button,.tab{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:11px 13px;font:inherit;white-space:nowrap}
+button.primary{background:var(--gold);color:#17130b;border:0;font-weight:700}button:disabled{opacity:.5}
+input,select{width:100%;background:#111;color:var(--text);border:1px solid #514a3b;border-radius:9px;padding:12px;font:inherit;margin:5px 0 12px}
+label{display:block;color:var(--muted);font-size:13px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}form .full{grid-column:1/-1}
+.hidden{display:none!important}.muted{color:var(--muted)}.notice{padding:11px;border-radius:9px;background:#2a2519;color:#e9d39e;margin:10px 0}.error{color:var(--red)}.success{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--gold)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#auth{max-width:440px;margin:38px auto}.small{font-size:12px;color:var(--muted)}.empty{color:var(--muted);padding:14px 0}
+@media(max-width:560px){main{padding:12px}.grid{grid-template-columns:1fr 1fr}form{grid-template-columns:1fr}.metric strong{font-size:17px}header{padding:18px 14px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">EL <span>LEOPARDO</span></div><div class="sub">Administración de tu tienda</div></div><div id="userArea" class="small"></div></header>
+<section id="auth" class="card">
+<h2>Bienvenido</h2>
+<p class="muted">Inicia sesión para entrar a El Leopardo.</p>
+<label>Correo electrónico</label><input id="email" type="email" autocomplete="email" placeholder="tu correo">
+<label>Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+<div class="row"><button class="primary" id="loginBtn">Iniciar sesión</button><button id="signupBtn">Crear cuenta</button></div>
+<p id="authMsg" class="small"></p>
+</section>
+<div id="app" class="hidden">
+<nav>
+<button data-page="home" class="primary">Resumen</button><button data-page="sales">Ventas</button><button data-page="inventory">Inventario</button><button data-page="purchases">Compras</button><button data-page="expenses">Gastos</button>
+<button id="logoutBtn">Salir</button>
+</nav>
+<main>
+<section id="page-home">
+<div class="row"><div><h2>Resumen financiero</h2><div class="muted" id="today"></div></div><button id="refreshBtn">Actualizar</button></div>
+<div class="grid">
+<div class="metric"><small>Ventas registradas hoy</small><strong id="mSales">$0</strong></div>
+<div class="metric"><small>Efectivo recibido</small><strong id="mCash">$0</strong></div>
+<div class="metric"><small>Transferencias</small><strong id="mTransfer">$0</strong></div>
+<div class="metric"><small>Fiados del día</small><strong id="mCredit">$0</strong></div>
+</div>
+<div class="notice">Este resumen muestra los valores registrados. No representa la ganancia neta del negocio.</div>
+</section>
+<section id="page-sales" class="hidden">
+<div class="card"><h2>Registrar ventas del día</h2>
+<form id="salesForm">
+<div><label>Fecha</label><input name="sale_date" type="date" required></div>
+<div><label>Total vendido ($)</label><input name="total" type="number" min="0" step="1" required></div>
+<div><label>Efectivo ($)</label><input name="cash" type="number" min="0" step="1" value="0" required></div>
+<div><label>Transferencias ($)</label><input name="transfer" type="number" min="0" step="1" value="0" required></div>
+<div><label>Fiados ($)</label><input name="credit" type="number" min="0" step="1" value="0" required></div>
+<div class="full"><button class="primary" type="submit">Guardar ventas</button></div>
+</form><p id="salesMsg" class="small"></p></div>
+<div class="card"><h3>Ventas recientes</h3><div id="salesList" class="empty">Cargando…</div></div>
+</section>
+<section id="page-inventory" class="hidden">
+<div class="card"><h2>Agregar producto</h2>
+<form id="inventoryForm">
+<div class="full"><label>Nombre del producto</label><input name="product_name" required placeholder="Ej. Arroz Diana"></div>
+<div><label>Unidad de compra</label><select name="purchase_unit"><option>Unidad</option><option>Libra</option><option>Kilo</option><option>Litro</option><option>Caja</option><option>Paca</option><option>Paquete</option></select></div>
+<div><label>Unidad de venta</label><select name="sale_unit"><option>Unidad</option><option>Libra</option><option>Kilo</option><option>Litro</option><option>Paquete</option></select></div>
+<div><label>Unidades de venta por empaque</label><input name="units_per_package" type="number" min="0.001" step="0.001" value="1" required></div>
+<div><label>Existencia actual (en unidad de venta)</label><input name="stock" type="number" min="0" step="0.001" value="0" required></div>
+<div><label>Costo por unidad de venta ($)</label><input name="purchase_cost" type="number" min="0" step="1" value="0" required></div>
+<div><label>Precio de venta ($)</label><input name="sale_price" type="number" min="0" step="1" value="0" required></div>
+<div class="full"><button class="primary" type="submit">Guardar producto</button></div>
+</form><p class="small">La equivalencia se configura individualmente para cada producto. Ejemplo: una paca puede contener 24 libras.</p><p id="inventoryMsg" class="small"></p></div>
+<div class="card"><h3>Productos registrados</h3><div id="inventoryList" class="empty">Cargando…</div></div>
+</section>
+<section id="page-purchases" class="hidden">
+<div class="card"><h2>Registrar compra</h2><form id="purchaseForm">
+<div><label>Fecha</label><input name="purchase_date" type="date" required></div><div><label>Proveedor</label><input name="supplier" required></div>
+<div><label>Valor ($)</label><input name="amount" type="number" min="0" step="1" required></div>
+<div><label>Forma de pago</label><select name="payment_method"><option value="cash">Efectivo</option><option value="transfer">Transferencia</option></select></div>
+<div><label>Estado</label><select name="status"><option value="paid">Pagada</option><option value="pending">Pendiente</option></select></div>
+<div class="full"><button class="primary" type="submit">Guardar compra</button></div></form><p class="small">Las compras de mercancía no se clasifican como gastos operativos.</p><p id="purchaseMsg" class="small"></p></div>
+<div class="card"><h3>Compras recientes</h3><div id="purchaseList" class="empty">Cargando…</div></div>
+</section>
+<section id="page-expenses" class="hidden">
+<div class="card"><h2>Registrar gasto</h2><form id="expenseForm">
+<div><label>Fecha</label><input name="expense_date" type="date" required></div><div><label>Descripción</label><input name="description" required placeholder="Ej. Servicio de energía"></div>
+<div><label>Valor ($)</label><input name="amount" type="number" min="0" step="1" required></div><div><label>Forma de pago</label><select name="payment_method"><option value="cash">Efectivo</option><option value="transfer">Transferencia</option></select></div>
+<div class="full"><button class="primary" type="submit">Guardar gasto</button></div></form><p id="expenseMsg" class="small"></p></div>
+<div class="card"><h3>Gastos recientes</h3><div id="expenseList" class="empty">Cargando…</div></div>
+</section>
+<p id="globalMsg" class="small"></p>
+</main></div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// Configura aquí la URL y la clave pública (anon/publishable) de TU proyecto Supabase.
+const SUPABASE_URL = 'PEGA_AQUI_LA_URL_DE_TU_PROYECTO';
+const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_CLAVE_PUBLICA_ANON';
+const ready = SUPABASE_URL.startsWith('https://') && !SUPABASE_ANON_KEY.includes('PEGA_AQUI');
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0}).format(Number(n||0));
+const today = new Date().toLocaleDateString('en-CA');
+$('today').textContent = new Date().toLocaleDateString('es-CO',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+document.querySelectorAll('input[type=date]').forEach(x=>x.value=today);
+let db=null;
+if(ready) db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+function msg(id,text,cls=''){const el=$(id);el.textContent=text;el.className='small '+cls}
+function formData(form){return Object.fromEntries(new FormData(form).entries())}
+function showApp(user){$('auth').classList.add('hidden');$('app').classList.remove('hidden');$('userArea').textContent=user.email||'';loadAll()}
+function showAuth(){$('auth').classList.remove('hidden');$('app').classList.add('hidden');$('userArea').textContent=''}
+async function authAction(kind){if(!db){msg('authMsg','Falta conectar la aplicación con Supabase.');return}const email=$('email').value.trim(),password=$('password').value;if(!email||!password){msg('authMsg','Escribe tu correo y contraseña.','error');return}msg('authMsg','Procesando…');const r=kind==='login'?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});if(r.error){msg('authMsg',r.error.message,'error');return}if(kind==='signup'&&!r.data.session){msg('authMsg','Cuenta creada. Revisa tu correo para confirmar y luego inicia sesión.','success');return}msg('authMsg','Listo.','success');if(r.data.user)showApp(r.data.user)}
+$('loginBtn').onclick=()=>authAction('login');$('signupBtn').onclick=()=>authAction('signup');
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();showAuth()};
+document.querySelectorAll('nav [data-page]').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav [data-page]').forEach(x=>x.classList.toggle('primary',x===b));['home','sales','inventory','purchases','expenses'].forEach(p=>$('page-'+p).classList.toggle('hidden',p!==b.dataset.page))});
+function tableRows(rows,cols){if(!rows?.length)return '<div class="empty">Todavía no hay registros.</div>';return '<div style="overflow:auto"><table><thead><tr>'+cols.map(c=>'<th>'+c[1]+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+c[2](r)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+async function getRows(table,order,limit=10){const {data,error}=await db.from(table).select('*').order(order,{ascending:false}).limit(limit);if(error)throw error;return data||[]}
+async function loadAll(){if(!db)return;try{
+const [sales,items,purchases,expenses]=await Promise.all([getRows('daily_sales','sale_date'),getRows('inventory','created_at'),getRows('purchases','created_at'),getRows('expenses','created_at')]);
+const s=sales.find(x=>x.sale_date===today)||{};$('mSales').textContent=money(s.total);$('mCash').textContent=money(s.cash);$('mTransfer').textContent=money(s.transfer);$('mCredit').textContent=money(s.credit);
+$('salesList').innerHTML=tableRows(sales,[['sale_date','Fecha',r=>r.sale_date],['total','Total',r=>money(r.total)],['cash','Efectivo',r=>money(r.cash)],['transfer','Transferencias',r=>money(r.transfer)],['credit','Fiados',r=>money(r.credit)]]);
+$('inventoryList').innerHTML=tableRows(items,[['product_name','Producto',r=>r.product_name],['stock','Existencia',r=>`${r.stock} ${r.sale_unit}`],['purchase_cost','Costo',r=>money(r.purchase_cost)],['sale_price','Precio',r=>money(r.sale_price)]]);
+$('purchaseList').innerHTML=tableRows(purchases,[['purchase_date','Fecha',r=>r.purchase_date],['supplier','Proveedor',r=>r.supplier],['amount','Valor',r=>money(r.amount)],['status','Estado',r=>r.status==='paid'?'Pagada':'Pendiente']]);
+$('expenseList').innerHTML=tableRows(expenses,[['expense_date','Fecha',r=>r.expense_date],['description','Descripción',r=>r.description],['amount','Valor',r=>money(r.amount)]]);
+}catch(e){msg('globalMsg','No se pudieron cargar algunos datos: '+e.message,'error')}}
+async function saveForm(form,table,msgId,prepare=x=>x){if(!db){msg(msgId,'Falta conectar Supabase.','error');return}const data=prepare(formData(form));const {error}=await db.from(table).insert(data);if(error){msg(msgId,error.message,'error');return}form.reset();form.querySelectorAll('input[type=date]').forEach(x=>x.value=today);msg(msgId,'Registro guardado correctamente.','success');loadAll()}
+$('salesForm').onsubmit=e=>{e.preventDefault();saveForm(e.target,'daily_sales','salesMsg',x=>Object.fromEntries(Object.entries(x).map(([k,v])=>[k,['total','cash','transfer','credit'].includes(k)?Number(v):v])))};
+$('inventoryForm').onsubmit=e=>{e.preventDefault();saveForm(e.target,'inventory','inventoryMsg',x=>({...x,units_per_package:Number(x.units_per_package),stock:Number(x.stock),purchase_cost:Number(x.purchase_cost),sale_price:Number(x.sale_price)}))};
+$('purchaseForm').onsubmit=e=>{e.preventDefault();saveForm(e.target,'purchases','purchaseMsg',x=>({...x,amount:Number(x.amount)}))};
+$('expenseForm').onsubmit=e=>{e.preventDefault();saveForm(e.target,'expenses','expenseMsg',x=>({...x,amount:Number(x.amount)}))};
+$('refreshBtn').onclick=loadAll;
+if(ready){db.auth.getSession().then(({data})=>data.session?showApp(data.session.user):showAuth());db.auth.onAuthStateChange((_event,session)=>session?showApp(session.user):showAuth())}
+else msg('authMsg','La aplicación está creada, pero falta conectar la URL y la clave pública de Supabase.');
+</script>
+</body>
+</html>
